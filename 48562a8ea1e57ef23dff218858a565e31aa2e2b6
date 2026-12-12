@@ -1,0 +1,56 @@
+scripts/install_deps.sh
+  f52cd0f76d2a0648 13,15-16,95-122,158-159
+README.md
+  f52cd0f76d2a0648 38,44,58
+tests/test_scaffold.py
+  f52cd0f76d2a0648 108-115
+.gitignore
+  f52cd0f76d2a0648 24-26
+SKILL.md
+  f52cd0f76d2a0648 4-5,16,18,20,23-24,27-34,36,53-54,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.9",
+  "base_commit_sha": "48562a8ea1e57ef23dff218858a565e31aa2e2b6",
+  "prompts": {
+    "f52cd0f76d2a0648": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f206a04c-61c4-4cc2-a3f8-8021dcb1c17f",
+        "model": "deepseek-flash"
+      },
+      "human_author": "mysoloai",
+      "messages": [],
+      "total_additions": 68,
+      "total_deletions": 20,
+      "accepted_lines": 68,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "SKILL.md": {
+          "additions": 21,
+          "deletions": 14,
+          "accepted_lines": 21
+        },
+        ".gitignore": {
+          "additions": 3,
+          "accepted_lines": 3
+        },
+        "tests/test_scaffold.py": {
+          "additions": 8,
+          "accepted_lines": 8
+        },
+        "README.md": {
+          "additions": 3,
+          "deletions": 3,
+          "accepted_lines": 3
+        },
+        "scripts/install_deps.sh": {
+          "additions": 33,
+          "deletions": 3,
+          "accepted_lines": 33
+        }
+      }
+    }
+  }
+}
