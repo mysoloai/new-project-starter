@@ -50,7 +50,7 @@ bash <skill-dir>/scripts/merge_worktree.sh --worktree <worktree路径>
 固定顺序（对应标准开发流程条款 2）：
 
 1. **前置校验**（只读）：在独立 worktree、非 detached、非主干分支；worktree 有**未提交改动** → 拒绝；有**未跟踪文件** → 告警（合并不受影响，但删除 worktree 时会被拒）；主工作区脏 → 警告（依赖 git 自身冲突保护）
-2. **获取仓库锁** `<主仓库>/.git/skill-sync.lock`（**与 skill-sync-to-tapir 共用同一把仓库工作区锁**）：并发合并排队（默认等 60s），陈旧锁自愈（同主机以持有进程存活为准，活进程绝不夺取），trap 兜底释放
+2. **获取仓库锁** `<主仓库>/.git/skill-sync.lock`（**与同仓库其他写操作共用同一把仓库工作区锁**）：并发合并排队（默认等 60s），陈旧锁自愈（同主机以持有进程存活为准，活进程绝不夺取），trap 兜底释放
 3. **跑回归** `scripts/regression.sh` 并钉住被验证的提交：不通过、或分支中途出现新提交 → 不合并、保留 worktree、重跑
 4. **合并**：要求主工作区**已在** `master`（绝不替用户切分支；有未完成合并也拒绝）→ `fetch` + 快进基线 → `merge --no-ff <feat>` → 推送；冲突自动 abort 回滚；推送失败/中断后**重跑即幂等补推**
 5. **释放锁**
@@ -86,7 +86,7 @@ bash <skill-dir>/scripts/merge_worktree.sh --worktree <worktree路径>
 ## Gotchas
 
 - **未跟踪文件：合并可过、删除必拒**——worktree 删除会丢未跟踪文件，脚本宁拒勿删（先处理，或 `--force-remove`）
-- **锁在 `.git/skill-sync.lock`（共享名）**：与 skill-sync-to-tapir 共用同一把仓库锁，避免"各跑各的"；放工作区会被 `git stash -u` 连锅端走
+- **锁在 `.git/skill-sync.lock`（共享名）**：与同仓库其他写操作共用同一把仓库锁，避免"各跑各的"；放工作区会被 `git stash -u` 连锅端走
 - **ignored 文件会随 worktree 一并删除**：构建产物/缓存先拷走（脚本列清单提示；要整体保留用 `--no-remove`）
 - **无 origin 的仓库**（如容器仓）：自动退化为仅本地合并
 - **绝不替用户切分支**：主工作区不在主干 → 直接拒绝（多会话共享工作区，2026-09-18 事故教训）
