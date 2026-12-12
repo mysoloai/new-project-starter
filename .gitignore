@@ -1,0 +1,23 @@
+# 运行时产物
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+node_modules/
+
+# 本地配置与密钥
+.env
+.env.local
+*.pem
+*.key
+secrets/
+
+# 系统与编辑器
+.DS_Store
+.idea/
+.vscode/
+
+# 临时文件
+*.log
+.tmp/
