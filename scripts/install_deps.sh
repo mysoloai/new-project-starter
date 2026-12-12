@@ -7,7 +7,7 @@
 #   bash scripts/install_deps.sh
 #       尝试安装能自动安装的必需依赖（不代登录、不装系统 Python）
 #   bash scripts/install_deps.sh --install-skill <name> [--skills-dir <dir>] [--force]
-#       从默认可信源安装可选技能（GitHub 原始项目，不使用内网 SkillHub）：
+#       从默认可信源安装可选技能（GitHub 原始项目，不使用任何公司内部平台）：
 #         brainstorming / grill-me / grilling -> GitHub 上游原始项目（固定 tag）
 #         git-merge-worktree                  -> 本仓库 vendor/git-merge-worktree/
 #
@@ -36,7 +36,7 @@ usage() {
   bash scripts/install_deps.sh
   bash scripts/install_deps.sh --install-skill <name> [--skills-dir <dir>] [--force]
 
-可选技能（默认可信源：GitHub 原始项目，不使用内网 SkillHub）：
+可选技能（默认可信源：GitHub 原始项目，不使用任何公司内部平台）：
   brainstorming                         GitHub obra/superpowers v7.1.0
   grill-me / grilling                   GitHub mattpocock/skills v1.3.2
   git-merge-worktree                    本仓库 vendor/git-merge-worktree/

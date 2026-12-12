@@ -63,7 +63,7 @@ Codex 用户链接到 `~/.agents/skills/new-project-starter`；其他运行端�
 | `grill-me` + `grilling` | 钉细节与验收 | [mattpocock/skills v1.3.2](https://github.com/mattpocock/skills/tree/v1.3.2/skills/productivity/grilling) | `bash scripts/install_deps.sh --install-skill grill-me`（自动带 `grilling`） |
 | `git-merge-worktree` | 生成项目的合并门禁 | [本仓库 vendor](https://github.com/mysoloai/new-project-starter/tree/main/vendor/git-merge-worktree) | `bash scripts/install_deps.sh --install-skill git-merge-worktree` |
 
-向用户确认后再安装；安装到其他 Agent 目录加 `--skills-dir <dir>`，覆盖已有版本加 `--force`（先备份）。只从上述默认可信源安装，不要从陌生链接下载技能。默认可信源是 GitHub 原始项目（固定 tag），不使用内网 SkillHub；GitHub 不可达时，让用户提供可信来源或跳过该可选技能，按 SKILL.md 的降级方式手工提问。前两个技能缺失时可按 SKILL.md 的降级方式手工提问；`git-merge-worktree` 缺失不阻塞生成，但生成的 AGENTS.md 默认引用它。
+向用户确认后再安装；安装到其他 Agent 目录加 `--skills-dir <dir>`，覆盖已有版本加 `--force`（先备份）。只从上述默认可信源安装，不要从陌生链接下载技能。所有可选依赖都来自公开 GitHub 原始项目或随仓库分发，不依赖公司内部平台。默认可信源是 GitHub 原始项目（固定 tag），不使用任何公司内部平台；GitHub 不可达时，让用户提供可信来源或跳过该可选技能，按 SKILL.md 的降级方式手工提问。前两个技能缺失时可按 SKILL.md 的降级方式手工提问；`git-merge-worktree` 缺失不阻塞生成，但生成的 AGENTS.md 默认引用它。
 
 ### 2. 让 Agent 初始化项目
 

@@ -126,8 +126,8 @@ if [ -n "$MAIN_DIRTY" ]; then
   echo "$MAIN_DIRTY" | sed 's/^/   /' >&2
 fi
 
-# ---------- 仓库锁(目录锁; 实现对齐 skill-sync-to-tapir/scripts/repo_lock.sh) ----------
-# 锁名与 skill-sync-to-tapir 共用(skill-sync.lock): 两把私锁互不排队 = "各跑各的",
+# ---------- 仓库锁(目录锁) ----------
+# 锁名与同仓库其他写操作共用(skill-sync.lock): 两把私锁互不排队 = "各跑各的",
 # 正是仓库规约禁止的——同一仓库的工作区变更必须共用同一把锁(code-review 2026-10-12)
 LOCK_DIR="$GIT_COMMON/skill-sync.lock"
 LOCK_HELD=0
