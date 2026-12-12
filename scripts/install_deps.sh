@@ -10,8 +10,10 @@
 #   1  必需依赖缺失或版本不足（已尝试安装可自动安装的部分）
 #   2  还差必须人工完成的步骤（登录 / 系统级安装 / 密钥）
 #
-# 说明：本技能只需要 python3(>=3.11) 与 git；gh 为可选依赖，
+# 说明：本技能必需 python3(>=3.11) 与 git；gh 为可选依赖，
 # 未安装或未登录只会让生成器跳过 GitHub 建仓，不影响本地骨架。
+# 同时探测 brainstorming / grill-me / git-merge-worktree 等可选技能，
+# 缺失只提示、不影响退出码；git-merge-worktree 缺失会影响生成项目的合并门禁。
 set -euo pipefail
 
 CHECK_ONLY=0
@@ -90,6 +92,34 @@ else
   say "    需要时安装: macOS 'brew install gh'，Debian/Ubuntu 'apt-get install -y gh'"
 fi
 
+say "==> 检查可选技能（缺失只提示，不阻断）"
+SKILL_DIRS=(
+  "$HOME/.claude/skills"
+  "$HOME/.agents/skills"
+  "$HOME/.codex/skills"
+  "$HOME/.dsh/skills"
+  "$HOME/.raven/skills"
+  "$HOME/.config/codemaker/skills"
+)
+for skill in brainstorming grill-me git-merge-worktree; do
+  found=""
+  for d in "${SKILL_DIRS[@]}"; do
+    if [ -e "$d/$skill" ]; then found="$d/$skill"; break; fi
+  done
+  if [ -n "$found" ]; then
+    say "    OK: $skill -> $found"
+  else
+    case "$skill" in
+      git-merge-worktree)
+        say "    未找到: $skill（生成的项目默认引用它；缺失时安装，或改生成后的 AGENTS.md 合并入口）"
+        ;;
+      *)
+        say "    未找到: $skill（可选；按 SKILL.md 的降级方式处理）"
+        ;;
+    esac
+  fi
+done
+
 # 自动安装：只处理能安全自动安装的依赖；Python 与登录不代做。
 if [ "$CHECK_ONLY" = "0" ] && [ "${#MISSING[@]}" -gt 0 ]; then
   for dep in "${MISSING[@]}"; do
@@ -125,6 +155,6 @@ if [ "${#MISSING[@]}" -gt 0 ] || [ "${#MANUAL[@]}" -gt 0 ]; then
 fi
 
 say ""
-say "==> 必需依赖就绪，可以运行："
-say "    python3 scripts/generate_project.py --name <项目名> --stack <python|node|web|script|generic> --description \"<一句话定位>\""
+say "==> 必需依赖就绪；可以进入 SKILL.md 的 Step 0。"
+say "    生成项目命令：python3 scripts/generate_project.py --name <项目名> --stack <python|node|web|script|generic> --description \"<一句话定位>\""
 exit 0

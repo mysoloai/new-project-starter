@@ -1,8 +1,8 @@
 ---
 name: new-project-starter
 display_name: 新项目初始化
-version: "2.3.0"
-description: 创建新项目的标准化骨架。首次立项先做需求对齐（brainstorming 出 ≥2 套方案并给推荐 → grill-me 逐条钉细节与验收标准 → 结论落盘 docs/design/0001-requirements/requirements.md），再问答式确认「项目名 / 技术栈 / 一句话定位」，在 ~/projects/<项目名>/（或指定 base）生成目录结构、AGENTS.md（融合版 ≤150 行，规范 8 节骨架 + 15 条带 Why 的研发红线，含 worktree 开发、写操作双检、开发完成先审查、合并前抢锁排队、密钥不进仓、自动提交合并推送、时间门控、架构级流程）、docs/ 规范五类主题（architecture/design/ui/lessons/constraints，lessons 采用渐进式披露：轻量根 README+主题子文档+季度归档）、scripts/regression.sh 骨架、轻量任务卡约定（docs/tasks/ 每任务一张 Markdown，文件名=分支名）与 scripts/status.sh 只读接续视图、CLAUDE.md 软链、.env.example、.gitignore，并自动 git init -b main + 首次提交、自动在 GitHub 创建同名私有远程仓库并推送（依赖 gh CLI 已登录）。不维护任务编号/共享账本/进度门禁，多分支并行不产生账本合并冲突。触发词：创建新项目、新建项目、初始化项目、项目骨架、启动新项目、create new project、start a new project、init project。不用于：已有项目内的功能开发（用 brainstorming / SDD 流程）、更新已有技能（直接改对应技能目录）、为已有项目补文档（直接编辑该项目）。
+version: "2.3.1"
+description: 创建新项目的标准化骨架。加载技能后先执行 `bash scripts/install_deps.sh --check`，退出码 0 再继续。首次立项先做需求对齐（brainstorming 出 ≥2 套方案并给推荐 → grill-me 逐条钉细节与验收标准 → 结论落盘 docs/design/0001-requirements/requirements.md），再问答式确认「项目名 / 技术栈 / 一句话定位」，在 ~/projects/<项目名>/（或指定 base）生成目录结构、AGENTS.md（融合版 ≤150 行，规范 8 节骨架 + 15 条带 Why 的研发红线，含 worktree 开发、写操作双检、开发完成先审查、合并前抢锁排队、密钥不进仓、自动提交合并推送、时间门控、架构级流程）、docs/ 规范五类主题（architecture/design/ui/lessons/constraints，lessons 采用渐进式披露：轻量根 README+主题子文档+季度归档）、scripts/regression.sh 骨架、轻量任务卡约定（docs/tasks/ 每任务一张 Markdown，文件名=分支名）与 scripts/status.sh 只读接续视图、CLAUDE.md 软链、.env.example、.gitignore，并自动 git init -b main + 首次提交、自动在 GitHub 创建同名私有远程仓库并推送（依赖 gh CLI 已登录）。不维护任务编号/共享账本/进度门禁，多分支并行不产生账本合并冲突。触发词：创建新项目、新建项目、初始化项目、项目骨架、启动新项目、create new project、start a new project、init project。不用于：已有项目内的功能开发（用 brainstorming / SDD 流程）、更新已有技能（直接改对应技能目录）、为已有项目补文档（直接编辑该项目）。
 allowed-tools:
   - Bash
   - Read
@@ -13,24 +13,27 @@ allowed-tools:
 
 一键把「新项目」从空目录变成「带 AGENTS.md 全量红线 + 规范五类文档体系的合规工程骨架」，让后续每次开发自动遵守流程，无需手工复制规则。基线对齐《新项目初始化通用规范》v1.0（红线带 Why、密钥不进仓、自动提交合并推送、不为凑结构建空目录）。
 
-v2.2.0 起加一道立项门禁：**先对齐需求，再落骨架**。骨架一生成就绑定全套红线与五类文档体系，方向错了整套要重建；所以标准项目必须先用 brainstorming 出多套方案、用 grill-me 钉死边界与验收，再进生成脚本。v2.3.0 开源版：默认项目根改为 `~/projects`，合并脚本改为通用技能引用，安装方式见 README。
+v2.2.0 起加一道立项门禁：**先对齐需求，再落骨架**。骨架一生成就绑定全套红线与五类文档体系，方向错了整套要重建；所以标准项目必须先用 brainstorming 出多套方案、用 grill-me 钉死边界与验收，再进生成脚本。v2.3.0 开源版：默认项目根改为 `~/projects`，合并脚本改为通用技能引用；v2.3.1 起把依赖检查前置为 BLOCKING 门禁——加载技能后先跑 `scripts/install_deps.sh --check`，通过才进入需求对齐。
 
-## 前置依赖
+## 前置依赖（⛔ 加载技能后第一步）
 
-- `git`（用于 init -b main + 首次提交与 CLAUDE.md 软链；缺失时自动跳过，不阻塞）
-- Python 3.11+（生成器）；macOS/Linux
-- `gh` CLI（可选，用于自动创建 GitHub 同名私有仓库；缺失/未登录时自动跳过并打印手工命令）
-- 技能 `brainstorming`（出方案）与 `grill-me`（拷问细节，依赖同仓 `grilling`）；缺失时按 Step 0 的降级方式手工提问，不跳过
-- 运行端：豆包 / Claude Code / Codex 任一。豆包侧有 `interaction_ask` 弹选项；Claude Code、Codex 无此工具，直接在对话里提问即可
+**BLOCKING**：在 `python3 scripts/generate_project.py`、`ls ~/projects/<项目名>` 等任何业务命令之前，先在技能目录执行依赖检查。退出码 `0` 才继续；`1` → 执行安装并复核；`2` → 完成脚本打印的人工步骤后重跑。**依赖检查未通过前，禁止生成项目、禁止创建项目目录、禁止声称技能可用。**
 
 ```bash
-bash scripts/install_deps.sh --check   # 退出码 0 才继续；1 表示必需依赖缺失；2 表示还差人工步骤
-python3 --version
-git --version
-gh --version        # 可选；gh auth status 确认已登录
+bash scripts/install_deps.sh --check   # 0=就绪；1=必需依赖缺失；2=还差人工步骤
+bash scripts/install_deps.sh           # 自动安装能装的依赖（不代登录、不装系统 Python）
 ```
 
-以上命令在本技能目录下执行；`install_deps.sh --check` 只检查不安装，去掉 `--check` 会尝试自动安装能装的依赖（不代登录、不装系统 Python）。
+| 依赖 | 必需性 | 缺失时行为 |
+|---|---|---|
+| Python 3.11+ | 必需 | 生成器无法运行；按脚本提示安装后重跑 |
+| git | 必需（默认流程） | 无法 init / 首次提交；可 `--no-git`，但交付时必须说明 |
+| gh CLI + 登录 | 可选 | 跳过 GitHub 建仓并打印手工命令；需要自动建仓时执行 `gh auth login` |
+| `brainstorming` 技能 | 可选（标准立项路径） | 按 Step 0 的降级方式手工问完，不跳过 |
+| `grill-me` 技能（依赖 `grilling`） | 可选（标准立项路径） | 同上，手工逐条拷问 |
+| `git-merge-worktree` 技能 | 可选（生成项目的合并门禁） | 生成不阻塞；但生成的 AGENTS.md 默认引用它，缺失时需安装，或把合并入口改成项目自己的合并脚本 |
+
+`install_deps.sh --check` 会同时探测常见 Agent 技能目录里的上述可选技能，缺失只提示、不阻断。运行端不限定：豆包 / Claude Code / Codex 等均可；豆包侧有 `interaction_ask` 弹选项，其他运行端直接在对话里提问。
 
 ## 触发场景
 
@@ -47,7 +50,11 @@ gh --version        # 可选；gh auth status 确认已登录
 
 ## 执行步骤
 
+> ⛔ 进入 Step 0 之前，先完成上文「前置依赖」的 BLOCKING 检查；未通过不得开始需求对齐或生成。
+
 ### Step 0：需求对齐（先对齐，再落骨架）
+
+**前置**：依赖检查已通过（见上文），未通过不得开始本节问答。
 
 骨架一生成就带全套红线与五类文档，返工等于重建，所以先对齐方向。分两条路：
 

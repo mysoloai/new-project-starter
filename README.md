@@ -35,13 +35,13 @@ Agent 写代码很快，但每个新项目的规则、目录、文档、合并�
 - gh CLI（可选，用于自动创建 GitHub 仓库；未安装/未登录时生成器会打印手工命令）
 - 一个支持 Skill 的 Agent 运行端（Claude Code / Codex / 豆包等）
 
-一条命令检查依赖：
+**加载技能后先跑这一条**，退出码 `0` 才能继续；未通过前不要运行生成脚本，也不要声称技能可用：
 
 ```bash
 bash scripts/install_deps.sh --check
 ```
 
-退出码：`0` 就绪；`1` 必需依赖缺失/版本不足；`2` 还差必须人工完成的步骤。去掉 `--check` 会尝试自动安装能装的依赖（不代登录、不装系统 Python）。
+退出码：`0` 就绪；`1` 必需依赖缺失/版本不足；`2` 还差必须人工完成的步骤。去掉 `--check` 会尝试自动安装能装的依赖（不代登录、不装系统 Python）。脚本会同时探测 `brainstorming`、`grill-me`、`git-merge-worktree` 等可选技能，缺失只提示、不阻断。
 
 ## 快速上手
 
@@ -55,7 +55,7 @@ ln -s "$PWD/new-project-starter" ~/.claude/skills/new-project-starter
 
 Codex 用户链接到 `~/.agents/skills/new-project-starter`；其他运行端使用各自的技能目录。
 
-可选依赖技能：`brainstorming`（出方案）、`grill-me` / `grilling`（钉细节）、`git-merge-worktree`（合并门禁）。缺失时技能会走降级流程，不会阻塞生成。
+可选依赖技能：`brainstorming`（出方案）、`grill-me` / `grilling`（钉细节）、`git-merge-worktree`（合并门禁）。前两个缺失时按 SKILL.md 的降级方式手工提问，不跳过；`git-merge-worktree` 缺失不阻塞生成，但生成的 AGENTS.md 默认引用它，需安装或把合并入口改成项目自己的合并脚本。
 
 ### 2. 让 Agent 初始化项目
 

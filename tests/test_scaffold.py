@@ -105,6 +105,14 @@ class ScaffoldTests(unittest.TestCase):
         self.assertIn('brainstorming',skill)
         self.assertIn('grill-me',skill)
         self.assertIn('docs/design/0001-requirements/requirements.md',skill)
+        # 加载技能后的依赖门禁：必须先跑 install_deps.sh --check，再进 Step 0
+        self.assertIn('前置依赖（⛔ 加载技能后第一步）',skill)
+        self.assertIn('bash scripts/install_deps.sh --check',skill)
+        self.assertIn('依赖检查未通过前，禁止生成项目',skill)
+        self.assertIn('git-merge-worktree',skill)
+        self.assertLess(skill.index('install_deps.sh --check'),skill.index('### Step 0：需求对齐'))
+        self.assertTrue((SKILL/'scripts/install_deps.sh').is_file())
+        self.assertTrue(os.access(SKILL/'scripts/install_deps.sh',os.X_OK))
         tpl=(SKILL/'templates/requirements.md').read_text()
         for field in ('一句话定位','最小闭环','明确不做','硬约束','验收标准','失败与回滚'):
             self.assertIn(field,tpl)
