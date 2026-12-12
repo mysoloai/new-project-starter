@@ -113,6 +113,15 @@ class ScaffoldTests(unittest.TestCase):
         self.assertLess(skill.index('install_deps.sh --check'),skill.index('### Step 0：需求对齐'))
         self.assertTrue((SKILL/'scripts/install_deps.sh').is_file())
         self.assertTrue(os.access(SKILL/'scripts/install_deps.sh',os.X_OK))
+        # 可选技能缺失时给默认可信源与安装命令；git-merge-worktree 随仓库分发
+        self.assertIn('--install-skill',skill)
+        self.assertIn('skills.netease.com',skill)
+        self.assertIn('vendor/git-merge-worktree',skill)
+        self.assertTrue((SKILL/'vendor/git-merge-worktree/scripts/merge_worktree.sh').is_file())
+        help_out=subprocess.run(['bash',str(SKILL/'scripts/install_deps.sh'),'--help'],
+                                text=True,capture_output=True)
+        self.assertEqual(help_out.returncode,0,help_out.stdout+help_out.stderr)
+        self.assertIn('--install-skill',help_out.stdout)
         tpl=(SKILL/'templates/requirements.md').read_text()
         for field in ('一句话定位','最小闭环','明确不做','硬约束','验收标准','失败与回滚'):
             self.assertIn(field,tpl)
