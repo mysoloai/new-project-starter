@@ -41,7 +41,7 @@ Agent 写代码很快，但每个新项目的规则、目录、文档、合并�
 bash scripts/install_deps.sh --check
 ```
 
-退出码：`0` 就绪；`1` 必需依赖缺失/版本不足；`2` 还差必须人工完成的步骤。去掉 `--check` 会尝试自动安装能装的依赖（不代登录、不装系统 Python）。脚本会同时探测 `brainstorming`、`grill-me`、`git-merge-worktree` 等可选技能，缺失只提示、不阻断。
+退出码：`0` 就绪；`1` 必需依赖缺失/版本不足；`2` 还差必须人工完成的步骤。去掉 `--check` 会尝试自动安装能装的依赖（不代登录、不装系统 Python）。脚本会同时探测 `brainstorming`、`grill-me`、`grilling`、`git-merge-worktree`，缺失时打印默认可信源与安装命令，只提示、不阻断。
 
 ## 快速上手
 
@@ -55,7 +55,15 @@ ln -s "$PWD/new-project-starter" ~/.claude/skills/new-project-starter
 
 Codex 用户链接到 `~/.agents/skills/new-project-starter`；其他运行端使用各自的技能目录。
 
-可选依赖技能：`brainstorming`（出方案）、`grill-me` / `grilling`（钉细节）、`git-merge-worktree`（合并门禁）。前两个缺失时按 SKILL.md 的降级方式手工提问，不跳过；`git-merge-worktree` 缺失不阻塞生成，但生成的 AGENTS.md 默认引用它，需安装或把合并入口改成项目自己的合并脚本。
+可选依赖技能与默认可信源：
+
+| 技能 | 用途 | 默认可信源 | 安装命令 |
+|---|---|---|---|
+| `brainstorming` | 立项出方案 | SkillHub `skill_1d6ba2d22bb6` | `bash scripts/install_deps.sh --install-skill brainstorming` |
+| `grill-me` + `grilling` | 钉细节与验收 | SkillHub `skill_462d5855a1b0` / `skill_1d977e80c9ab` | `bash scripts/install_deps.sh --install-skill grill-me`（自动带 `grilling`） |
+| `git-merge-worktree` | 生成项目的合并门禁 | 本仓库 `vendor/git-merge-worktree/` | `bash scripts/install_deps.sh --install-skill git-merge-worktree` |
+
+向用户确认后再安装；安装到其他 Agent 目录加 `--skills-dir <dir>`，覆盖已有版本加 `--force`（先备份）。只从上述默认可信源安装，不要从陌生链接下载技能。SkillHub 是公司内部默认源；外部环境不可达时跳过该可选技能，按 SKILL.md 的降级方式手工提问。前两个技能缺失时可按 SKILL.md 的降级方式手工提问；`git-merge-worktree` 缺失不阻塞生成，但生成的 AGENTS.md 默认引用它。
 
 ### 2. 让 Agent 初始化项目
 
