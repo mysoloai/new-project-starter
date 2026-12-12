@@ -1,7 +1,7 @@
 ---
 name: new-project-starter
 display_name: 新项目初始化
-version: "2.3.2"
+version: "2.3.3"
 description: 创建新项目的标准化骨架。加载技能后先执行 `bash scripts/install_deps.sh --check`，退出码 0 再继续。首次立项先做需求对齐（brainstorming 出 ≥2 套方案并给推荐 → grill-me 逐条钉细节与验收标准 → 结论落盘 docs/design/0001-requirements/requirements.md），再问答式确认「项目名 / 技术栈 / 一句话定位」，在 ~/projects/<项目名>/（或指定 base）生成目录结构、AGENTS.md（融合版 ≤150 行，规范 8 节骨架 + 15 条带 Why 的研发红线，含 worktree 开发、写操作双检、开发完成先审查、合并前抢锁排队、密钥不进仓、自动提交合并推送、时间门控、架构级流程）、docs/ 规范五类主题（architecture/design/ui/lessons/constraints，lessons 采用渐进式披露：轻量根 README+主题子文档+季度归档）、scripts/regression.sh 骨架、轻量任务卡约定（docs/tasks/ 每任务一张 Markdown，文件名=分支名）与 scripts/status.sh 只读接续视图、CLAUDE.md 软链、.env.example、.gitignore，并自动 git init -b main + 首次提交、自动在 GitHub 创建同名私有远程仓库并推送（依赖 gh CLI 已登录）。不维护任务编号/共享账本/进度门禁，多分支并行不产生账本合并冲突。触发词：创建新项目、新建项目、初始化项目、项目骨架、启动新项目、create new project、start a new project、init project。不用于：已有项目内的功能开发（用 brainstorming / SDD 流程）、更新已有技能（直接改对应技能目录）、为已有项目补文档（直接编辑该项目）。
 allowed-tools:
   - Bash
@@ -13,7 +13,7 @@ allowed-tools:
 
 一键把「新项目」从空目录变成「带 AGENTS.md 全量红线 + 规范五类文档体系的合规工程骨架」，让后续每次开发自动遵守流程，无需手工复制规则。基线对齐《新项目初始化通用规范》v1.0（红线带 Why、密钥不进仓、自动提交合并推送、不为凑结构建空目录）。
 
-v2.2.0 起加一道立项门禁：**先对齐需求，再落骨架**。骨架一生成就绑定全套红线与五类文档体系，方向错了整套要重建；所以标准项目必须先用 brainstorming 出多套方案、用 grill-me 钉死边界与验收，再进生成脚本。v2.3.0 开源版：默认项目根改为 `~/projects`，合并脚本改为通用技能引用；v2.3.1 起把依赖检查前置为 BLOCKING 门禁——加载技能后先跑 `scripts/install_deps.sh --check`，通过才进入需求对齐；v2.3.2 起可选技能缺失会给出默认可信源与安装命令，`--install-skill` 只从这些来源安装。
+v2.2.0 起加一道立项门禁：**先对齐需求，再落骨架**。骨架一生成就绑定全套红线与五类文档体系，方向错了整套要重建；所以标准项目必须先用 brainstorming 出多套方案、用 grill-me 钉死边界与验收，再进生成脚本。v2.3.0 开源版：默认项目根改为 `~/projects`，合并脚本改为通用技能引用；v2.3.1 起把依赖检查前置为 BLOCKING 门禁——加载技能后先跑 `scripts/install_deps.sh --check`，通过才进入需求对齐；v2.3.2 起可选技能缺失会给出默认可信源与安装命令；v2.3.3 起默认可信源改为 GitHub 原始项目（固定 tag），不使用内网 SkillHub。
 
 ## 前置依赖（⛔ 加载技能后第一步）
 
@@ -38,14 +38,14 @@ bash scripts/install_deps.sh           # 自动安装能装的依赖（不代登
 
 ### 可选技能缺失时怎么补（⛔ 不要静默跳过）
 
-| 技能 | 默认可信源 | 安装命令 |
-|---|---|---|
-| `brainstorming` | SkillHub：https://skills.netease.com/skills/skill_1d6ba2d22bb6 | `bash scripts/install_deps.sh --install-skill brainstorming` |
-| `grill-me` | SkillHub：https://skills.netease.com/skills/skill_462d5855a1b0 | `bash scripts/install_deps.sh --install-skill grill-me`（自动带 `grilling`） |
-| `grilling` | SkillHub：https://skills.netease.com/skills/skill_1d977e80c9ab | `bash scripts/install_deps.sh --install-skill grilling` |
-| `git-merge-worktree` | 本仓库 `vendor/git-merge-worktree/` | `bash scripts/install_deps.sh --install-skill git-merge-worktree` |
+| 技能 | 默认可信源（GitHub 原始项目） | 固定版本 | 安装命令 |
+|---|---|---|---|
+| `brainstorming` | https://github.com/obra/superpowers/tree/v7.1.0/skills/brainstorming | v7.1.0 | `bash scripts/install_deps.sh --install-skill brainstorming` |
+| `grill-me` | https://github.com/mattpocock/skills/tree/v1.3.2/skills/productivity/grill-me | v1.3.2 | `bash scripts/install_deps.sh --install-skill grill-me`（自动带 `grilling`） |
+| `grilling` | https://github.com/mattpocock/skills/tree/v1.3.2/skills/productivity/grilling | v1.3.2 | `bash scripts/install_deps.sh --install-skill grilling` |
+| `git-merge-worktree` | https://github.com/mysoloai/new-project-starter/tree/main/vendor/git-merge-worktree | 随本仓库 | `bash scripts/install_deps.sh --install-skill git-merge-worktree` |
 
-向用户列出缺失项与默认可信源，**得到确认后再执行安装命令**；安装到其他 Agent 目录加 `--skills-dir <dir>`，覆盖已有版本加 `--force`（会先备份）。**只允许从上述默认可信源安装，不要从陌生链接下载技能。** 安装完重跑 `bash scripts/install_deps.sh --check`。SkillHub 是公司内部默认源；外部环境不可达时，跳过该可选技能并按 Step 0 的降级方式手工提问，不要改从陌生链接安装。
+向用户列出缺失项与默认可信源，**得到确认后再执行安装命令**；安装到其他 Agent 目录加 `--skills-dir <dir>`，覆盖已有版本加 `--force`（会先备份）。**只允许从上述默认可信源安装，不要从陌生链接下载技能。** 安装完重跑 `bash scripts/install_deps.sh --check`。默认可信源是 GitHub 原始项目（固定 tag，便于复现），不使用内网 SkillHub；GitHub 不可达时，让用户提供可信来源或跳过该可选技能并按 Step 0 的降级方式手工提问，不要改从陌生链接安装。
 
 ## 触发场景
 

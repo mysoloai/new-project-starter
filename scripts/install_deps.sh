@@ -7,8 +7,8 @@
 #   bash scripts/install_deps.sh
 #       尝试安装能自动安装的必需依赖（不代登录、不装系统 Python）
 #   bash scripts/install_deps.sh --install-skill <name> [--skills-dir <dir>] [--force]
-#       从默认可信源安装可选技能：
-#         brainstorming / grill-me / grilling -> SkillHub（skills.netease.com）
+#       从默认可信源安装可选技能（GitHub 原始项目，不使用内网 SkillHub）：
+#         brainstorming / grill-me / grilling -> GitHub 上游原始项目（固定 tag）
 #         git-merge-worktree                  -> 本仓库 vendor/git-merge-worktree/
 #
 # 退出码：
@@ -18,7 +18,7 @@
 #
 # 说明：本技能必需 python3(>=3.11) 与 git；gh 为可选依赖，
 # 未安装或未登录只会让生成器跳过 GitHub 建仓，不影响本地骨架。
-# 可选技能缺失只提示、不阻断；安装只允许从默认可信源进行。
+# 可选技能缺失只提示、不阻断；安装只允许从默认可信源（GitHub 原始项目）进行。
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -36,9 +36,10 @@ usage() {
   bash scripts/install_deps.sh
   bash scripts/install_deps.sh --install-skill <name> [--skills-dir <dir>] [--force]
 
-可选技能：
-  brainstorming / grill-me / grilling   默认可信源：SkillHub（skills.netease.com）
-  git-merge-worktree                    默认可信源：本仓库 vendor/git-merge-worktree/
+可选技能（默认可信源：GitHub 原始项目，不使用内网 SkillHub）：
+  brainstorming                         GitHub obra/superpowers v7.1.0
+  grill-me / grilling                   GitHub mattpocock/skills v1.3.2
+  git-merge-worktree                    本仓库 vendor/git-merge-worktree/
 
 参数：
   --check              只检查，不安装
@@ -138,11 +139,27 @@ install_git() {
   fi
 }
 
-skill_hub_id() {
+github_repo() {
   case "$1" in
-    brainstorming) echo "skill_1d6ba2d22bb6" ;;
-    grill-me) echo "skill_462d5855a1b0" ;;
-    grilling) echo "skill_1d977e80c9ab" ;;
+    brainstorming) echo "obra/superpowers" ;;
+    grill-me|grilling) echo "mattpocock/skills" ;;
+    *) echo "" ;;
+  esac
+}
+
+github_ref() {
+  case "$1" in
+    brainstorming) echo "v7.1.0" ;;
+    grill-me|grilling) echo "v1.3.2" ;;
+    *) echo "" ;;
+  esac
+}
+
+github_path() {
+  case "$1" in
+    brainstorming) echo "skills/brainstorming" ;;
+    grill-me) echo "skills/productivity/grill-me" ;;
+    grilling) echo "skills/productivity/grilling" ;;
     *) echo "" ;;
   esac
 }
@@ -150,10 +167,10 @@ skill_hub_id() {
 trusted_source() {
   case "$1" in
     brainstorming|grill-me|grilling)
-      echo "SkillHub https://skills.netease.com/skills/$(skill_hub_id "$1")"
+      echo "GitHub https://github.com/$(github_repo "$1")/tree/$(github_ref "$1")/$(github_path "$1")"
       ;;
     git-merge-worktree)
-      echo "本仓库 vendor/git-merge-worktree/"
+      echo "GitHub https://github.com/mysoloai/new-project-starter/tree/main/vendor/git-merge-worktree"
       ;;
     *)
       echo ""
@@ -200,41 +217,43 @@ copy_skill() {
   say "    [OK] 已安装 $name -> $target"
 }
 
-install_from_hub() {
-  local name="$1" target_root="$2" url src found
-  url="https://skills.netease.com/api/skills/@$name/download"
+install_from_github() {
+  local name="$1" target_root="$2" repo ref path url src found
+  repo="$(github_repo "$name")"
+  ref="$(github_ref "$name")"
+  path="$(github_path "$name")"
+  url="https://codeload.github.com/$repo/tar.gz/refs/tags/$ref"
   if ! have curl; then
-    say "    [FAIL] 缺少 curl；请手工从可信源安装：$url"
+    say "    [FAIL] 缺少 curl；请手工从 GitHub 原始项目安装："
+    say "      https://github.com/$repo/tree/$ref/$path"
     return 1
   fi
-  if ! have unzip; then
-    say "    [FAIL] 缺少 unzip；请手工从可信源安装：$url"
+  if ! have tar; then
+    say "    [FAIL] 缺少 tar；请手工从 GitHub 原始项目安装："
+    say "      https://github.com/$repo/tree/$ref/$path"
     return 1
   fi
   TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/nps-skill.XXXXXX")"
   say "    下载：$url"
-  if ! curl -fsSL --max-time 60 -o "$TMP_DIR/skill.zip" "$url"; then
-    say "    [FAIL] 下载失败；请检查网络/权限，或手工打开：$url"
+  if ! curl -fsSL --max-time 120 -o "$TMP_DIR/src.tar.gz" "$url"; then
+    say "    [FAIL] 下载失败；请检查网络/代理，或手工从 GitHub 原始项目安装："
+    say "      https://github.com/$repo/tree/$ref/$path"
     return 1
   fi
   mkdir -p "$TMP_DIR/extract"
-  if ! unzip -q "$TMP_DIR/skill.zip" -d "$TMP_DIR/extract"; then
-    say "    [FAIL] 解压失败：$url"
+  if ! tar -xzf "$TMP_DIR/src.tar.gz" -C "$TMP_DIR/extract"; then
+    say "    [FAIL] 解压失败；请手工从 GitHub 原始项目安装："
+    say "      https://github.com/$repo/tree/$ref/$path"
     return 1
   fi
-  src="$TMP_DIR/extract"
-  if [ ! -f "$src/SKILL.md" ]; then
-    found="$(find "$TMP_DIR/extract" -maxdepth 3 -name SKILL.md -print | head -1)"
-    if [ -n "$found" ]; then
-      src="$(dirname "$found")"
-    fi
-  fi
-  if [ ! -f "$src/SKILL.md" ]; then
-    say "    [FAIL] 下载包里没有 SKILL.md：$url"
+  found="$(find "$TMP_DIR/extract" -path "*/$path/SKILL.md" -print | head -1)"
+  if [ -z "$found" ]; then
+    say "    [FAIL] 压缩包里没有 $path/SKILL.md；请检查上游版本"
     return 1
   fi
+  src="$(dirname "$found")"
   if ! grep -q "^name: $name$" "$src/SKILL.md"; then
-    say "    [FAIL] 下载内容的技能名与 $name 不符，拒绝安装"
+    say "    [FAIL] 上游技能名与 $name 不符，拒绝安装"
     return 1
   fi
   copy_skill "$src" "$name" "$target_root"
@@ -254,7 +273,7 @@ install_one() {
   local name="$1" target_root="$2"
   case "$name" in
     brainstorming|grill-me|grilling)
-      install_from_hub "$name" "$target_root"
+      install_from_github "$name" "$target_root"
       ;;
     git-merge-worktree)
       install_vendor_skill "$name" "$target_root"
@@ -367,6 +386,6 @@ fi
 
 say ""
 say "==> 必需依赖就绪；可以进入 SKILL.md 的 Step 0。"
-say "    缺失的可选技能按上面的默认可信源与安装命令补齐。"
+say "    缺失的可选技能按上面的 GitHub 原始来源与安装命令补齐。"
 say "    生成项目命令：python3 scripts/generate_project.py --name <项目名> --stack <python|node|web|script|generic> --description \"<一句话定位>\""
 exit 0

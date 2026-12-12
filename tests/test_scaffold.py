@@ -115,7 +115,8 @@ class ScaffoldTests(unittest.TestCase):
         self.assertTrue(os.access(SKILL/'scripts/install_deps.sh',os.X_OK))
         # 可选技能缺失时给默认可信源与安装命令；git-merge-worktree 随仓库分发
         self.assertIn('--install-skill',skill)
-        self.assertIn('skills.netease.com',skill)
+        self.assertIn('github.com/obra/superpowers',skill)
+        self.assertIn('github.com/mattpocock/skills',skill)
         self.assertIn('vendor/git-merge-worktree',skill)
         self.assertTrue((SKILL/'vendor/git-merge-worktree/scripts/merge_worktree.sh').is_file())
         help_out=subprocess.run(['bash',str(SKILL/'scripts/install_deps.sh'),'--help'],
