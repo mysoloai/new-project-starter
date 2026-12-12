@@ -21,3 +21,6 @@ secrets/
 # 临时文件
 *.log
 .tmp/
+
+# 开发工作区
+.worktrees/
